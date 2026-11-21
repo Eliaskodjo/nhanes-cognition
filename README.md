@@ -1,0 +1,165 @@
+# NHANES 2011–2014: Cognition and Physical Activity in Adults 60+
+
+> **Status: work in progress.** The top sections follow the project README template and get filled in at the end. The **Working notes** section records decisions and findings as the project goes.
+
+**Question:** *(to finalise)* Build a clean, documented database of adults 60+ with demographics, cognition and physical activity, and describe who is missing.
+
+**Answer:** *(to fill in once the audit is complete, with key numbers)*
+
+## Data
+
+- **Source:** US National Health and Nutrition Examination Survey (NHANES), National Center for Health Statistics (NCHS). Public-use files.
+- **Cycles:** 2011–2012 (file suffix `_G`) and 2013–2014 (file suffix `_H`). These are the only cycles with public cognitive-test data for adults 60+. The 2019–2020 cognitive data were not publicly released.
+- **Files** (download URL pattern: `https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/{start year}/DataFiles/{TOPIC}_{suffix}.xpt`):
+
+| File | Content | Rows | Columns | Target |
+|---|---|---|---|---|
+| DEMO_G | Demographics | 9,756 | 48 | All ages (0–150) |
+| DEMO_H | Demographics | 10,175 | 47 | All ages (0–150) |
+| CFQ_G | Cognitive functioning | 1,687 | 19 | 60+ |
+| CFQ_H | Cognitive functioning | 1,785 | 19 | 60+ |
+| PAQ_G | Physical activity questionnaire | 9,107 | 21 | 12+ |
+| PAQ_H | Physical activity questionnaire | 9,484 | 96 | 12+ |
+
+Column counts are before the added `cycle` column. Stacked across cycles: DEMO 19,931 · CFQ 3,472 · PAQ 18,591 rows.
+
+## Approach
+
+Pipeline plan (scripts in `scripts/`):
+
+1. **Get the data.** `01_download.py` downloads the six `.xpt` files into `data/raw/` and skips any file already present, so it is safe to rerun.
+2. **Load.** `02_load.py` reads each file, adds a `cycle` column, stacks the two cycles per topic and checks that SEQN is unique. *(Next: write the three raw tables to MySQL, unchanged.)*
+3. **Clean.** Convert refused / don't-know codes to NULL, fix skip patterns, create completeness flags, write clean tables. Cleaning never drops rows.
+4. **Audit.** Build the sample flow from all participants to the analytic sample, with counts at each step; break down missing cognitive scores by reason; compare completers and non-completers.
+5. **Answer questions.** 10–15 SQL queries.
+6. **Document.** Audit note and this README.
+
+**Database design:** two layers. `raw_*` tables hold the data exactly as downloaded, and `clean_*` tables are produced only by code. Raw data is never edited, so any cleaning decision can be corrected and rerun.
+
+## Findings
+
+*(to fill in)*
+
+## How to reproduce
+Requires a local MySQL server with an empty database: `CREATE DATABASE nhanes;`
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python scripts/01_download.py
+python scripts/02_load.py
+$env:MYSQL_PASSWORD = "<your MySQL root password>"
+```
+
+---
+
+## Working notes
+
+### Grain
+
+- Every table has **one row per participant**. SEQN is unique within each file and across both cycles (checked in `02_load.py`), so joins on SEQN will not duplicate anyone.
+- **DEMO is the base table.** It is the only file that contains every participant, so the sample flow starts there and the other tables are attached to it.
+- Primary keys on SEQN are created by 02_load.py on every run, so the database enforces one row per participant.
+
+### Column differences across cycles
+
+- DEMO_G has `RIDEXAGY` (age at exam, ages 2–19), which is absent from DEMO_H.
+- PAQ_H adds 75 variables, including a youth activity block (`PAQ722`, `PAQ724*`, ages 3–15). This is why PAQ_H (about 7.3 MB) is nearly five times the size of PAQ_G (about 1.5 MB).
+- None of these target adults 60+, so the analytic sample is unaffected. In stacked tables these columns are NULL for the cycle that did not collect them.
+- CFQ variables are identical across cycles.
+
+### Four types of missing data
+
+| Type | Meaning | Example |
+|---|---|---|
+| By design | Not eligible | Under 60, so no CFQ record |
+| By non-response | Eligible but refused or could not complete | Quit the CERAD test |
+| By skip pattern | Question did not apply; the true value is often 0 | PAQ620 = No → moderate work minutes skipped |
+| Not collected in that cycle | Variable exists in one cycle only | The 75 PAQ_H-only columns |
+
+Only non-response is a bias risk for cognition. The audit note keeps the four types separate.
+
+### Special codes
+
+- Refused / don't know use different codes depending on field width: **7 / 9**, **77 / 99**, **7777 / 9999**. Check each variable's codebook. Never apply one code to every column.
+- Example: PAQ minutes variables have valid values 10–780, with 7777 = refused and 9999 = don't know. These become NULL during cleaning, and the number converted is reported.
+- In `.xpt` files `.` means missing. pandas reads it as NaN and MySQL stores it as NULL.
+
+### Skip patterns
+
+- PAQ620 (moderate work activity): 1 Yes = 2,308 · 2 No = 4,837 · 7 Refused = 1 · 9 Don't know = 2 · `.` Missing = 2,336 (PAQ_H counts). No, Refused and Don't know all skip to PAQ635.
+- People who answered **No** have no minutes recorded, but their true value is **0**. Cleaning sets their minutes to 0, otherwise averages are inflated.
+
+### Cognitive tests (CFQ)
+
+**Variables**
+
+| Test | Score variables | Status / reason variables |
+|---|---|---|
+| Overall | | `CFASTAT` (status), `CFALANG` (language of testing) |
+| CERAD word list | `CFDCST1`, `CFDCST2`, `CFDCST3` (learning trials), `CFDCSR` (delayed recall) | `CFDCCS` (completion status), `CFDCRNC` (reason not complete) |
+| Animal fluency | `CFDAST` | `CFDAPP` (practice pretest), `CFDARNC` (reason not done) |
+| Digit symbol (DSST) | `CFDDS` | `CFDDPP` (practice pretest), `CFDDRNC` (reason not done) |
+
+CERAD intrusion counts (`CFDCIT1–3`, `CFDCIR`) are also recorded.
+
+**CFASTAT, 2011–2012** (2013–2014 still to check): 1 = 3 tests (1,416) · 2 = 2 tests (56) · 3 = 1 test (38) · 4 = ineligible, proxy (30) · 5 = ineligible, other language (9) · 6 = no test done (138). Total 1,687.
+
+**Codebook rules that affect missingness**
+
+- Animal fluency and DSST scores exist only for people who **passed the practice pretest**.
+- People who did **not consent to audio recording** took only the DSST.
+- NCHS notes that non-response varied by age, education and race-ethnicity, and encourages a non-response bias analysis.
+
+**Completeness flags (decision)**
+
+- `cerad_complete`: all four CERAD scores present (the codebook defines complete CERAD as three learning trials plus delayed recall).
+- `af_complete`: `CFDAST` not null.
+- `dsst_complete`: `CFDDS` not null.
+- `cog_complete_all`: all three flags true. This is the flag used in the sample flow.
+- Per-test flags are kept because a single "all complete" flag would drop people who have a valid score on one test just because they are missing another.
+
+**Reasons for missing cognitive scores, classified by bias risk**
+
+| Possibly related to cognition (bias risk) | Why |
+|---|---|
+| Quit or gave up | Often happens because the task feels too hard |
+| Communication problem | Mixed: hearing or language, but possibly word-finding difficulty. Check `CFALANG`. |
+| Refused | Some refusals hide difficulty: people avoid tasks they expect to fail |
+| Physical limitation | Conditions common in this age group, such as stroke and frailty, affect both physical and cognitive function |
+| Needed a proxy | Often because of cognitive impairment, so possibly the most impaired participants |
+| Failed the practice pretest | Itself a sign of difficulty; the true score would likely be very low |
+
+| Unrelated to cognition | Why |
+|---|---|
+| Equipment failure | Closest to completely random (MCAR) |
+| Did not consent to audio record | Mostly a privacy preference |
+| Other language | Not caused by cognition, but not random either (MAR): linked to immigration, ethnicity and possibly education, so it can skew the sample demographically |
+| Other | Unknown; reported separately |
+
+### Physical activity measure
+
+- **Choice:** the PAQ questionnaire. It has one row per person and joins cleanly to DEMO and CFQ on SEQN. The accelerometer files (PAXDAY, PAXMIN, under Examination data) have one row per person per day or per minute and are left as a possible extension.
+- **Limitation:** self-reported activity tends to overestimate true activity, so it is best treated as a relative ranking, not an exact measure.
+
+### Sample flow (draft)
+
+```
+All NHANES participants, 2011–2014     19,931
+  → aged 60+                           ?
+    → examined at MEC (RIDSTATR)       ?
+      → has CFQ record                 3,472
+        → cog_complete_all             ?
+          → has physical activity data ?
+            → analytic sample          ?
+```
+
+Non-completers will be compared with completers on demographics both groups have: age, sex, education, race/ethnicity, income and language of testing.
+
+### Open questions
+
+- [ ] Does the number of 60+ participants in DEMO equal the number of CFQ records? If not, is the gap explained by `RIDSTATR` (interview-only vs examined)?
+- [ ] Which earlier PAQ question routes the 2,336 "Missing" past PAQ620?
+- [ ] `CFDCST1` has 1,467 non-missing values but `CFDCCS` codes 1 + 2 total 1,468 (2011–2012). Check in the data.
+- [ ] Decide the definition of "has physical activity data" (which PAQ variables).
+- [ ] Check the CFASTAT counts for 2013–2014.
