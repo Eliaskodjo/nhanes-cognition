@@ -28,8 +28,8 @@ Column counts are before the added `cycle` column. Stacked across cycles: DEMO 1
 Pipeline plan (scripts in `scripts/`):
 
 1. **Get the data.** `01_download.py` downloads the six `.xpt` files into `data/raw/` and skips any file already present, so it is safe to rerun.
-2. **Load.** `02_load.py` reads each file, adds a `cycle` column, stacks the two cycles per topic and checks that SEQN is unique. *(Next: write the three raw tables to MySQL, unchanged.)*
-3. **Clean.** Convert refused / don't-know codes to NULL, fix skip patterns, create completeness flags, write clean tables. Cleaning never drops rows.
+2. **Load.** `02_load.py` reads each file, restores true zeros misread by pandas (see *Load-stage fix*), adds a `cycle` column, stacks the two cycles per topic, checks that SEQN is unique, and writes `raw_demo`, `raw_cfq` and `raw_paq` to MySQL with a primary key on SEQN.
+3. **Clean** *(in progress: `03_clean.py`)*. Convert refused / don't-know codes to NULL, fix skip patterns, create completeness flags, write clean tables. Cleaning never drops rows.
 4. **Audit.** Build the sample flow from all participants to the analytic sample, with counts at each step; break down missing cognitive scores by reason; compare completers and non-completers.
 5. **Answer questions.** 10–15 SQL queries.
 6. **Document.** Audit note and this README.
@@ -47,8 +47,8 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 python scripts/01_download.py
+$env:MYSQL_PASSWORD = "<your MySQL root password>"   # once per terminal session; never commit it
 python scripts/02_load.py
-$env:MYSQL_PASSWORD = "<your MySQL root password>"
 ```
 
 ---
@@ -68,6 +68,13 @@ $env:MYSQL_PASSWORD = "<your MySQL root password>"
 - None of these target adults 60+, so the analytic sample is unaffected. In stacked tables these columns are NULL for the cycle that did not collect them.
 - CFQ variables are identical across cycles.
 
+### Load-stage fix: SAS transport zero artefact
+
+- pandas `read_sas` returns every true zero in the `.xpt` files as about 5.4e-79. Before the fix, not one exact zero existed in any of the six files.
+- `02_load.py` restores values with |x| < 1e-70 to 0, using `mask`, so missing values stay missing. (`where` with the opposite condition would turn every NaN into 0.)
+- Zeros restored: CFQ_G 5,210 · CFQ_H 5,630 · DEMO_G 19,277 · DEMO_H 19,889 · PAQ_G 3,585 · PAQ_H 5,605. Affected columns include the CERAD scores (`CFDCST1–3`, `CFDCSR`) and age (`RIDAGEYR`).
+- This is applied at load, not during cleaning, because it is a reading error, not a source value: the raw tables then match the source files exactly.
+
 ### Four types of missing data
 
 | Type | Meaning | Example |
@@ -84,6 +91,15 @@ Only non-response is a bias risk for cognition. The audit note keeps the four ty
 - Refused / don't know use different codes depending on field width: **7 / 9**, **77 / 99**, **7777 / 9999**. Check each variable's codebook. Never apply one code to every column.
 - Example: PAQ minutes variables have valid values 10–780, with 7777 = refused and 9999 = don't know. These become NULL during cleaning, and the number converted is reported.
 - In `.xpt` files `.` means missing. pandas reads it as NaN and MySQL stores it as NULL.
+
+### Cleaning rules
+
+Each quirk gets its own decision; not every quirk becomes NULL.
+
+| Variable | Quirk | Decision | Why |
+|---|---|---|---|
+| `DMDEDUC2` (education, adults 20+) | 7 = refused, 9 = don't know (8 people aged 60+) | → NULL | 7 and 9 are not education levels; left as numbers they would count as "very high education" in any average or ordering |
+| `RIDAGEYR` (age) | 80 = 80 or older, top-coded for privacy (715 people) | Keep as is; label the top age group "80+" | 80+ is a true, known age group, so NULL would throw away real information. Mean age is slightly underestimated. |
 
 ### Skip patterns
 
@@ -146,7 +162,7 @@ CERAD intrusion counts (`CFDCIT1–3`, `CFDCIR`) are also recorded.
 
 ```
 All NHANES participants, 2011–2014     19,931
-  → aged 60+                           ?
+  → aged 60+                           3,632
     → examined at MEC (RIDSTATR)       ?
       → has CFQ record                 3,472
         → cog_complete_all             ?
@@ -158,7 +174,9 @@ Non-completers will be compared with completers on demographics both groups have
 
 ### Open questions
 
-- [ ] Does the number of 60+ participants in DEMO equal the number of CFQ records? If not, is the gap explained by `RIDSTATR` (interview-only vs examined)?
+- [x] Does the number of 60+ participants in DEMO equal the number of CFQ records? **No:** 3,632 aged 60+ vs 3,472 CFQ records, so 160 adults aged 60+ have no CFQ record.
+- [ ] Is that gap of 160 explained by `RIDSTATR` (interview-only vs examined)? Test in the audit step.
+- [x] Are true zeros read correctly from the `.xpt` files? **No:** pandas returns them as ~5.4e-79. Fixed in `02_load.py` (see *Load-stage fix*).
 - [ ] Which earlier PAQ question routes the 2,336 "Missing" past PAQ620?
 - [ ] `CFDCST1` has 1,467 non-missing values but `CFDCCS` codes 1 + 2 total 1,468 (2011–2012). Check in the data.
 - [ ] Decide the definition of "has physical activity data" (which PAQ variables).

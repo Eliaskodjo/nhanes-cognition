@@ -15,12 +15,17 @@ for topic in TOPICS:
     pieces = []
     for suffix, cycle in CYCLES.items():
         df = pd.read_sas(RAW_DIR / f"{topic}_{suffix}.xpt", format="xport")
+        df = pd.read_sas(RAW_DIR / f"{topic}_{suffix}.xpt", format="xport")
+
+        # SAS transport zero artefact: true zeros are read as ~5.4e-79. Restore them to 0.   
+        n_fixed = ((df.abs() < 1e-70) & (df != 0)).sum().sum()                              
+        df = df.mask(df.abs() < 1e-70, 0)                                                   
+        df["cycle"] = cycle
+        print(f"{topic}_{suffix}: {df.shape[0]:,} rows, {df.shape[1]} columns, {n_fixed:,} zeros restored")   # ← CHANGED
         df["cycle"] = cycle
         print(f"{topic}_{suffix}: {df.shape[0]:,} rows, {df.shape[1]} columns")
         pieces.append(df)
-    
-    
-    
+           
     # Do both cycles have the same columns? If not, we need to align them before stacking.
     only_g = set (pieces[0].columns) - set(pieces[1].columns)
     only_h = set (pieces[1].columns) - set(pieces[0].columns)
@@ -40,6 +45,6 @@ engine = create_engine(f"mysql+pymysql://root:{password}@localhost:3306/nhanes")
 for topic, table in tables.items():
     table_name = f"raw_{topic.lower()}"
     table.to_sql(table_name, engine, if_exists="replace", index=False)
-    with engine.begin() as conn:                                              # ← NEW
-        conn.execute(text(f"ALTER TABLE {table_name} ADD PRIMARY KEY (SEQN)"))  # ← NEW
-    print(f"Wrote {table_name}: {len(table):,} rows, primary key on SEQN")    # ← CHANGED
+    with engine.begin() as conn:                                              
+        conn.execute(text(f"ALTER TABLE {table_name} ADD PRIMARY KEY (SEQN)"))  
+    print(f"Wrote {table_name}: {len(table):,} rows, primary key on SEQN")
