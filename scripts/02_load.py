@@ -6,7 +6,8 @@ import pandas as pd
 from sqlalchemy import create_engine, text
 from urllib.parse import quote_plus
 
-RAW_DIR = Path("data/raw")
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+RAW_DIR = PROJECT_DIR / "data" / "raw"
 TOPICS = ["DEMO", "CFQ", "PAQ"]
 CYCLES = {
     "G": "2011-2012",
