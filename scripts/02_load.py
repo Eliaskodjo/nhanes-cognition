@@ -37,6 +37,10 @@ for topic in TOPICS:
     stacked = pd.concat(pieces, ignore_index=True)
     # read_sas returns floats (62161.0); IDs should be whole numbers
     stacked["SEQN"] = stacked["SEQN"].astype(int)
+    assert len(stacked) == len(pieces[0]) + len(pieces[1]), (
+        f"{topic}: stacked row count does not match the two cycles"
+    )
+    assert stacked["SEQN"].is_unique, f"{topic}: SEQN is not unique in stacked"
     print(f" stacked: {len(stacked):,} rows | SEQN unique: {stacked['SEQN'].is_unique}")
     print()
     tables[topic] = stacked
