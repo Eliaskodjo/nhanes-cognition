@@ -41,13 +41,20 @@ Pipeline plan (scripts in `scripts/`):
 *(to fill in)*
 
 ## How to reproduce
-Requires a local MySQL server with an empty database: `CREATE DATABASE nhanes;`
+Requires a local MySQL server. Log in as an administrator and run this once, choosing your own password:
+
+```sql
+CREATE DATABASE nhanes;
+CREATE USER 'nhanes_user'@'localhost' IDENTIFIED BY '<choose a password>';
+GRANT ALL PRIVILEGES ON nhanes.* TO 'nhanes_user'@'localhost';
+```
+The scripts log in as `nhanes_user`, which can only access the `nhanes` database. Then, in PowerShell:
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 python scripts/01_download.py
-$env:MYSQL_PASSWORD = "<your MySQL root password>"   # once per terminal session; never commit it
+$env:MYSQL_PASSWORD = "<your nhanes_user password>"   # once per terminal session; never commit it
 python scripts/02_load.py
 ```
 

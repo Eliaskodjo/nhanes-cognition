@@ -49,7 +49,7 @@ for topic in TOPICS:
 # ---- Write raw tables to MySQL (unchanged) ----
 # Encode @, :, / etc. so the connection address isn't broken
 password = quote_plus(os.environ["MYSQL_PASSWORD"])
-engine = create_engine(f"mysql+pymysql://root:{password}@localhost:3306/nhanes")
+engine = create_engine(f"mysql+pymysql://nhanes_user:{password}@localhost:3306/nhanes")
 
 for topic, table in tables.items():
     table_name = f"raw_{topic.lower()}"
