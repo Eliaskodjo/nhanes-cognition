@@ -35,3 +35,14 @@ assert not paq["PAD630"].isin([7777, 9999]).any(), "PAD630: special codes still 
 print(
     f"PAD630 after: {paq['PAD630'].isna().sum():,} missing, highest value {paq['PAD630'].max()}"
 )
+
+
+# PAQ620 = 2 (No): minutes question was skipped, so the true value is 0, not missing
+is_no = paq["PAQ620"] == 2
+paq["PAD630"] = paq["PAD630"].mask(is_no, 0)
+print(f"PAD630: {is_no.sum():,} people answered No, minutes set to 0")
+print(
+    f"PAD630 missing: {paq['PAD630'].isna().sum():,}, average {paq['PAD630'].mean():.1f}"
+)
+
+assert (paq["PAD630"][is_no] == 0).all(), "PAD630: some people asnwered No are not 0"
