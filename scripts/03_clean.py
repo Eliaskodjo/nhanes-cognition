@@ -18,3 +18,5 @@ is_special = demo["DMDEDUC2"].isin([7, 9])
 demo["DMDEDUC2"] = demo["DMDEDUC2"].mask(is_special)
 print(f"DMDEDUC2: {is_special.sum()} special codes set to missing")
 print(demo["DMDEDUC2"].value_counts(dropna=False).sort_index())
+
+assert not demo["DMDEDUC2"].isin([7, 9]).any(), "DMDEDUC2: special codes still present"
