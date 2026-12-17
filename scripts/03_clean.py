@@ -4,7 +4,7 @@ import os
 from urllib.parse import quote_plus
 
 import pandas as pd
-from sqlalchemy import column, create_engine
+from sqlalchemy import create_engine
 
 password = quote_plus(os.environ["MYSQL_PASSWORD"])
 engine = create_engine(f"mysql+pymysql://nhanes_user:{password}@localhost:3306/nhanes")
@@ -59,3 +59,14 @@ for question, column, codes in COLUMNS:
         f"{column}: {is_special.sum()} special codes, {is_no.sum():,} set to 0, "
         f"{paq[column].isna().sum():,} still missing"
     )
+
+# PAD680: minutes of sedentary activity on a typical day.
+# There is no Yes/No question before it, so there is no "No means 0" step.
+is_special = paq["PAD680"].isin(MINUTE_CODES)
+paq["PAD680"] = paq["PAD680"].mask(is_special)
+
+assert not paq["PAD680"].isin(MINUTE_CODES).any(), "PAD680: special codes still present"
+print(
+    f"PAD680: {is_special.sum()} special codes set to missing, "
+    f"{paq['PAD680'].isna().sum():,} still missing"
+)
