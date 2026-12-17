@@ -25,24 +25,32 @@ assert not demo["DMDEDUC2"].isin([7, 9]).any(), "DMDEDUC2: special codes still p
 # ---- Physical activity ----
 paq = pd.read_sql("SELECT * FROM raw_paq", engine)
 print(f"paq: {len(paq):,} rows")
-print(f"PAD630 missing: {paq['PAD630'].isna().sum():,}")
-print(f"PAD630 highest value: {paq['PAD630'].max()}")
-# 7777 = refused, 9999 = don't know: not activity levels, so set them to missing
-is_special = paq["PAD630"].isin([7777, 9999])
-paq["PAD630"] = paq["PAD630"].mask(is_special)
-print(f"PAD630: {is_special.sum()} special codes set to missing")
-assert not paq["PAD630"].isin([7777, 9999]).any(), "PAD630: special codes still present"
-print(
-    f"PAD630 after: {paq['PAD630'].isna().sum():,} missing, highest value {paq['PAD630'].max()}"
-)
 
+# Yes/No question -> its minutes column
+ACTIVITIES = {
+    "PAQ605": "PAD615",
+    "PAQ620": "PAD630",
+    "PAQ635": "PAD645",
+    "PAQ650": "PAD660",
+    "PAQ665": "PAD675",
+}
 
-# PAQ620 = 2 (No): minutes question was skipped, so the true value is 0, not missing
-is_no = paq["PAQ620"] == 2
-paq["PAD630"] = paq["PAD630"].mask(is_no, 0)
-print(f"PAD630: {is_no.sum():,} people answered No, minutes set to 0")
-print(
-    f"PAD630 missing: {paq['PAD630'].isna().sum():,}, average {paq['PAD630'].mean():.1f}"
-)
+for question, minutes in ACTIVITIES.items():
+    # 7777 = refused, 9999 = don't know: set to missing
+    is_special = paq[minutes].isin([7777, 9999])
+    paq[minutes] = paq[minutes].mask(is_special)
 
-assert (paq["PAD630"][is_no] == 0).all(), "PAD630: some people asnwered No are not 0"
+    # 2 = No: minutes were skipped, so the true value is 0
+    is_no = paq[question] == 2
+    paq[minutes] = paq[minutes].mask(is_no, 0)
+
+    assert not paq[minutes].isin([7777, 9999]).any(), (
+        f"{minutes}: special codes still present"
+    )
+    assert (paq[minutes][is_no] == 0).all(), (
+        f"{minutes}: some people who answered No are not 0"
+    )
+    print(
+        f"{minutes}: {is_special.sum()} special codes, {is_no.sum():,} set to 0, "
+        f"{paq[minutes].isna().sum():,} still missing"
+    )
