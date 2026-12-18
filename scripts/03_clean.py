@@ -4,7 +4,7 @@ import os
 from urllib.parse import quote_plus
 
 import pandas as pd
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 
 password = quote_plus(os.environ["MYSQL_PASSWORD"])
 engine = create_engine(f"mysql+pymysql://nhanes_user:{password}@localhost:3306/nhanes")
@@ -94,3 +94,17 @@ print(f"cerad_complete: {cfq['cerad_complete'].sum():,}")
 TEST_FLAGS = ["cerad_complete", "af_complete", "dsst_complete"]
 cfq["cog_complete_all"] = cfq[TEST_FLAGS].all(axis=1)
 print(f"cog_complete_all: {cfq['cog_complete_all'].sum():,}")
+
+
+# ---- Write clean tables to MySQL ----
+clean_tables = {"demo": demo, "cfq": cfq, "paq": paq}
+
+for topic, table in clean_tables.items():
+    n_raw = pd.read_sql(f"SELECT COUNT(*) AS n FROM raw_{topic}", engine)["n"].iloc[0]
+    assert len(table) == n_raw, f"{topic}: cleaning changed the number of rows"
+
+    table_name = f"clean_{topic}"
+    table.to_sql(table_name, engine, if_exists="replace", index=False)
+    with engine.begin() as conn:
+        conn.execute(text(f"ALTER TABLE {table_name} ADD PRIMARY KEY (SEQN)"))
+    print(f"Wrote {table_name}: {len(table):,} rows, primary key on SEQN")
