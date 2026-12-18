@@ -70,3 +70,27 @@ print(
     f"PAD680: {is_special.sum()} special codes set to missing, "
     f"{paq['PAD680'].isna().sum():,} still missing"
 )
+
+
+# ---- Cognition ----
+cfq = pd.read_sql("SELECT * FROM raw_cfq", engine)
+print(f"cfq: {len(cfq):,} rows")
+
+# Completeness flags: True when the score is present
+cfq["af_complete"] = cfq["CFDAST"].notna()
+cfq["dsst_complete"] = cfq["CFDDS"].notna()
+
+print(f"af_complete: {cfq['af_complete'].sum():,}")
+print(f"dsst_complete: {cfq['dsst_complete'].sum():,}")
+
+
+# CERAD is complete only when all three learning trials and delayed recall are present
+CERAD_SCORES = ["CFDCST1", "CFDCST2", "CFDCST3", "CFDCSR"]
+cfq["cerad_complete"] = cfq[CERAD_SCORES].notna().all(axis=1)
+print(f"cerad_complete: {cfq['cerad_complete'].sum():,}")
+
+
+# Complete on all three tests: this is the flag used in the sample flow
+TEST_FLAGS = ["cerad_complete", "af_complete", "dsst_complete"]
+cfq["cog_complete_all"] = cfq[TEST_FLAGS].all(axis=1)
+print(f"cog_complete_all: {cfq['cog_complete_all'].sum():,}")
