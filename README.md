@@ -29,7 +29,7 @@ Pipeline plan (scripts in `scripts/`):
 
 1. **Get the data.** `01_download.py` downloads the six `.xpt` files into `data/raw/` and skips any file already present, so it is safe to rerun.
 2. **Load.** `02_load.py` reads each file, restores true zeros misread by pandas (see *Load-stage fix*), adds a `cycle` column, stacks the two cycles per topic, checks that SEQN is unique, and writes `raw_demo`, `raw_cfq` and `raw_paq` to MySQL with a primary key on SEQN.
-3. **Clean** `03_clean.py`converts refused / don't-know codes to NULL, fixes skip patterns, creates completeness flags, writes clean tables. Cleaning never drops rows.
+3. **Clean.** `03_clean.py` onverts refused / don't-know codes to NULL, fixes skip patterns, creates completeness flags, writes clean tables. Cleaning never drops rows.
 4. **Audit.** Build the sample flow from all participants to the analytic sample, with counts at each step; break down missing cognitive scores by reason; compare completers and non-completers.
 5. **Answer questions.** 10–15 SQL queries.
 6. **Document.** Audit note and this README.
@@ -106,9 +106,7 @@ Each quirk gets its own decision; not every quirk becomes NULL.
 
 | Variable | Quirk | Decision | Why |
 |---|---|---|---|
-| `DMDEDUC2` (education, adults 20+) | 7 = refused, 9 = don't know (8 people aged 60+) | → NULL | 7 and 9 are not education levels; left as numbers they would count as "very high education" in any average or ordering |
-| `RIDAGEYR` (age) | 80 = 80 or older, top-coded for privacy (715 people) | Keep as is; label the top age group "80+" | 80+ is a true, known age group, so NULL would throw away real information. Mean age is slightly underestimated. |
-
+| `DMDEDUC2` (education, adults 20+) | 7 = refused, 9 = don't know (8 people aged 60+) | → NULL | 7 and 9 are not education levels; left as numbers they would count as "very high education" in any average or ordering || `RIDAGEYR` (age) | 80 = 80 or older, top-coded for privacy (715 people) | Keep as is; label the top age group "80+" | 80+ is a true, known age group, so NULL would throw away real information. Mean age is slightly underestimated. |
 | Activity days (`PAQ610`, `PAQ625`, `PAQ640`, `PAQ655`, `PAQ670`) | 77 = refused, 99 = don't know; 7 is valid | 77, 99 → NULL; No to the activity → 0 | 7 means every day, so it is kept |
 | Activity minutes (`PAD615`, `PAD630`, `PAD645`, `PAD660`, `PAD675`) | 7777 = refused, 9999 = don't know | 7777, 9999 → NULL; No to the activity → 0 | The question was skipped because the answer was No, so the true value is 0 |
 | `PAD680` (sitting minutes) | 7777 = refused, 9999 = don't know (61 people) | → NULL | No Yes/No question comes before it, so there is no 0 step |
