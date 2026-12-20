@@ -29,7 +29,7 @@ Pipeline plan (scripts in `scripts/`):
 
 1. **Get the data.** `01_download.py` downloads the six `.xpt` files into `data/raw/` and skips any file already present, so it is safe to rerun.
 2. **Load.** `02_load.py` reads each file, restores true zeros misread by pandas (see *Load-stage fix*), adds a `cycle` column, stacks the two cycles per topic, checks that SEQN is unique, and writes `raw_demo`, `raw_cfq` and `raw_paq` to MySQL with a primary key on SEQN.
-3. **Clean.** `03_clean.py` onverts refused / don't-know codes to NULL, fixes skip patterns, creates completeness flags, writes clean tables. Cleaning never drops rows.
+3. **Clean.** `03_clean.py` converts refused / don't-know codes to NULL, fixes skip patterns, creates completeness flags, writes clean tables. Cleaning never drops rows.
 4. **Audit.** Build the sample flow from all participants to the analytic sample, with counts at each step; break down missing cognitive scores by reason; compare completers and non-completers.
 5. **Answer questions.** 10–15 SQL queries.
 6. **Document.** Audit note and this README.
@@ -173,7 +173,7 @@ CERAD intrusion counts (`CFDCIT1–3`, `CFDCIR`) are also recorded.
 ```
 All NHANES participants, 2011–2014     19,931
   → aged 60+                           3,632
-    → examined at MEC (RIDSTATR)       ?
+    → examined at MEC (RIDSTATR)       3,472
       → has CFQ record                 3,472
         → cog_complete_all             2,934
           → has physical activity data ?
@@ -185,7 +185,8 @@ Non-completers will be compared with completers on demographics both groups have
 ### Open questions
 
 - [x] Does the number of 60+ participants in DEMO equal the number of CFQ records? **No:** 3,632 aged 60+ vs 3,472 CFQ records, so 160 adults aged 60+ have no CFQ record.
-- [ ] Is that gap of 160 explained by `RIDSTATR` (interview-only vs examined)? Test in the audit step.
+- [x] Is that gap of 160 explained by `RIDSTATR` (interview-only vs examined)? Test in the audit step.
+**Yes:** 160 adults aged 60+ were interviewed but not examined, so they were never offered the cognitive tests
 - [x] Are true zeros read correctly from the `.xpt` files? **No:** pandas returns them as ~5.4e-79. Fixed in `02_load.py` (see *Load-stage fix*).
 - [ ] Which earlier PAQ question routes the 2,336 "Missing" past PAQ620?
 - [ ] `CFDCST1` has 1,467 non-missing values but `CFDCCS` codes 1 + 2 total 1,468 (2011–2012). Check in the data.
