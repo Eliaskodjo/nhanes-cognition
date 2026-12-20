@@ -191,6 +191,7 @@ Non-completers will be compared with completers on demographics both groups have
 - [ ] Which earlier PAQ question routes the 2,336 "Missing" past PAQ620?
 - [ ] `CFDCST1` has 1,467 non-missing values but `CFDCCS` codes 1 + 2 total 1,468 (2011–2012). Check in the data.
 - [ ] Decide the definition of "has physical activity data" (which PAQ variables).
-- [ ] Check the CFASTAT counts for 2013–2014.
+- [x] Check the CFASTAT counts for 2013–2014.
+**Same codes as 2011–2012:** 1 = 1,638 · 2 = 44 · 3 = 4 · 4 = 19 · 5 = 16 · 6 = 64. Total 1,785.
 - [ ] Make the GitHub repo public once the README is complete
 
