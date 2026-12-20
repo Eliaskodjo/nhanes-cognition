@@ -50,3 +50,24 @@ WHERE cerad_complete = 0
 	AND CFASTAT <= 3
 GROUP BY CFDCRNC
 ORDER BY people DESC;
+
+-- Step 16c. How much of the missing data is a bias risk?
+-- Finding: 253 (47%) possibly related to cognition, 202 (38%) reason not recorded,
+-- 83 (15%) probably unrelated. The missing data cannot be assumed to be random.
+
+SELECT
+    CASE
+        WHEN CFASTAT = 4                       -- needed a proxy
+          OR CFDAPP = 2 OR CFDDPP = 2          -- failed a practice round
+          OR CFDCRNC IN (2, 3, 4, 5)           -- CERAD: communication, physical, quit, refused
+          OR CFDARNC IN (2, 3, 5)              -- animal fluency: same, without quit
+          OR CFDDRNC IN (2, 3, 5)              -- digit symbol: same, without quit
+            THEN 'Possibly related to cognition'
+        WHEN CFASTAT = 6 THEN 'Reason not recorded'
+        ELSE 'Probably unrelated'
+    END AS bias_risk,
+    COUNT(*) AS people
+FROM nhanes.clean_cfq
+WHERE cog_complete_all = 0
+GROUP BY bias_risk
+ORDER BY people DESC;
