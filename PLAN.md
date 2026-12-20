@@ -3,7 +3,7 @@
 Done = [x], not done = [ ]. Each step is one small piece of work.
 
 ## Stage A. Set up and get the data
-- [x] **Step 1.** Define the task (check this wording)
+- [x] **Step 1.**  Define the task: build a clean MySQL database of adults 60+ from NHANES 2011-2014, show who is missing and why, and answer 10-15 questions in SQL
 - [x] **Step 2.** Understand the data: files, codebooks, missing data
 - [x] **Step 3.** Plan the pipeline in plain English
 - [x] **Step 4.** Create the virtual environment
@@ -29,13 +29,13 @@ Done = [x], not done = [ ]. Each step is one small piece of work.
   - [ ] 16a. How many tests did each person complete?
   - [ ] 16b. What reasons are recorded for each test?
   - [ ] 16c. Group the reasons by bias risk
-- [ ] **Step 17.** Compare completers with non-completers: age, sex, education, race/ethnicity, income, language of testing. Also compare the 160 who were not examined.
+- [ ] **Step 17.** Compare completers with non-completers: age, sex, education, race/ethnicity, income (`INDFMPIR`), interview language (`SIALANG`). Also compare the 160 who were not examined.
 - [ ] **Step 18.** Define "has physical activity data" and finish the sample flow
 
 ## Stage E. Answer questions: `sql/`
 - [ ] **Step 19.** Write 10-15 SQL queries
 
 ## Stage F. Document
-- [ ] **Step 20.** Write the audit note
+- [ ] **Step 20.** Write the audit note. State that counts are unweighted, so they describe this sample, not the US population
 - [ ] **Step 21.** Finish the README: question, answer, findings
 - [ ] **Step 22.** Make the GitHub repo public

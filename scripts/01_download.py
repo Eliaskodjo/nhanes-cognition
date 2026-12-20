@@ -5,6 +5,7 @@ import requests
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 RAW_DIR = PROJECT_DIR / "data" / "raw"
+RAW_DIR.mkdir(parents=True, exist_ok=True)  # create the folder if it isn't there yet
 TOPICS = ["DEMO", "CFQ", "PAQ"]
 CYCLES = {"G": "2011", "H": "2013"}  # suffix -> start year used in the URL
 BASE_URL = "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/{year}/DataFiles/{file}"
