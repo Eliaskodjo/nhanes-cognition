@@ -25,7 +25,7 @@ Done = [x], not done = [ ]. Each step is one small piece of work.
 
 ## Stage D. Audit: `sql/`
 - [x] **Step 15.** Sample flow: why do 160 adults 60+ have no cognitive record?
-- [ ] **Step 16.** Why did 538 of the 3,472 not complete all three tests?
+- [x] **Step 16.** Why did 538 of the 3,472 not complete all three tests?
   - [x] 16a. How many tests did each person complete?
   - [x] 16b. What reasons are recorded for each test?
   - [ ] 16c. Group the reasons by bias risk
