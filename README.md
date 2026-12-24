@@ -180,7 +180,7 @@ All NHANES participants, 2011–2014     19,931
             → analytic sample          ?
 ```
 
-Non-completers will be compared with completers on demographics both groups have: age, sex, education, race/ethnicity, income and language of testing.
+Non-completers will be compared with completers on demographics both groups have: age, sex, education, race/ethnicity, income and interview language and interpreter use.
 
 ### Open questions
 
