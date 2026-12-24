@@ -38,7 +38,7 @@ WHERE d.RIDAGEYR >= 60
 GROUP BY cog_complete_all;
 
 -- Step 17. Does education differ between the groups?
--- Finding: Non-completers are twice as likely as completers to lack a high school diploma, and non-examined participants likely to lack a high school diploma (non-completers: 50.9% vs never-examined: 35.2% vs completers: 25.5%).
+-- Finding: Non-completers are twice as likely as completers to lack a high school diploma, and non-examined participants also more likely than completers to lack a high school diploma (non-completers: 50.9% vs never-examined: 35.2% vs completers: 25.5%).
 
 SELECT
     c.cog_complete_all,
@@ -82,7 +82,7 @@ WHERE d.RIDAGEYR >= 60
 GROUP BY c.cog_complete_all;
 
 -- Step 17. Does income differ between the groups?
--- Finding: Non-completers are more likely to have missing income data (13.4% vs 8.5%) and lower average income-to-poverty ratios (1.9 vs 2.6) than completers. Never-examined participants fall between the two groups: compared with completers, they are more likely to have missing income data (15% vs 8.5%) and lower average income-to-poverty ratios (2.1 vs 2.6).
+-- Finding: Non-completers are more likely to have missing income data (13.4% vs 8.5%) and lower average income-to-poverty ratios (1.9 vs 2.6) than completers. For never-examined participants, compared with completers, they are more likely to have missing income data (15% vs 8.5%) and lower average income-to-poverty ratios (2.1 vs 2.6).
 
 SELECT
     c.cog_complete_all,

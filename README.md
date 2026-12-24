@@ -106,7 +106,8 @@ Each quirk gets its own decision; not every quirk becomes NULL.
 
 | Variable | Quirk | Decision | Why |
 |---|---|---|---|
-| `DMDEDUC2` (education, adults 20+) | 7 = refused, 9 = don't know (8 people aged 60+) | → NULL | 7 and 9 are not education levels; left as numbers they would count as "very high education" in any average or ordering || `RIDAGEYR` (age) | 80 = 80 or older, top-coded for privacy (715 people) | Keep as is; label the top age group "80+" | 80+ is a true, known age group, so NULL would throw away real information. Mean age is slightly underestimated. |
+| `DMDEDUC2` (education, adults 20+) | 7 = refused, 9 = don't know (8 people aged 60+) | → NULL | 7 and 9 are not education levels; left as numbers they would count as "very high education" in any average or ordering |
+| `RIDAGEYR` (age) | 80 = 80 or older, top-coded for privacy (715 people) | Keep as is; label the top age group "80+" | 80+ is a true, known age group, so NULL would throw away real information. Mean age is slightly underestimated. |
 | Activity days (`PAQ610`, `PAQ625`, `PAQ640`, `PAQ655`, `PAQ670`) | 77 = refused, 99 = don't know; 7 is valid | 77, 99 → NULL; No to the activity → 0 | 7 means every day, so it is kept |
 | Activity minutes (`PAD615`, `PAD630`, `PAD645`, `PAD660`, `PAD675`) | 7777 = refused, 9999 = don't know | 7777, 9999 → NULL; No to the activity → 0 | The question was skipped because the answer was No, so the true value is 0 |
 | `PAD680` (sitting minutes) | 7777 = refused, 9999 = don't know (61 people) | → NULL | No Yes/No question comes before it, so there is no 0 step |
@@ -168,7 +169,7 @@ CERAD intrusion counts (`CFDCIT1–3`, `CFDCIR`) are also recorded.
 - **Choice:** the PAQ questionnaire. It has one row per person and joins cleanly to DEMO and CFQ on SEQN. The accelerometer files (PAXDAY, PAXMIN, under Examination data) have one row per person per day or per minute and are left as a possible extension.
 - **Limitation:** self-reported activity tends to overestimate true activity, so it is best treated as a relative ranking, not an exact measure.
 
-### Sample flow (draft)
+### Sample flow
 
 ```
 All NHANES participants, 2011–2014     19,931
@@ -176,8 +177,8 @@ All NHANES participants, 2011–2014     19,931
     → examined at MEC (RIDSTATR)       3,472
       → has CFQ record                 3,472
         → cog_complete_all             2,934
-          → has physical activity data ?
-            → analytic sample          ?
+          → all ten activity columns   2,924
+            → analytic sample          80.5% of adults 60+
 ```
 
 Non-completers will be compared with completers on demographics both groups have: age, sex, education, race/ethnicity, income and interview language and interpreter use.
@@ -188,9 +189,12 @@ Non-completers will be compared with completers on demographics both groups have
 - [x] Is that gap of 160 explained by `RIDSTATR` (interview-only vs examined)? Test in the audit step.
 **Yes:** 160 adults aged 60+ were interviewed but not examined, so they were never offered the cognitive tests
 - [x] Are true zeros read correctly from the `.xpt` files? **No:** pandas returns them as ~5.4e-79. Fixed in `02_load.py` (see *Load-stage fix*).
-- [ ] Which earlier PAQ question routes the 2,336 "Missing" past PAQ620?
-- [ ] `CFDCST1` has 1,467 non-missing values but `CFDCCS` codes 1 + 2 total 1,468 (2011–2012). Check in the data.
-- [ ] Decide the definition of "has physical activity data" (which PAQ variables).
+- [x] Which earlier PAQ question routes the 2,336 "Missing" past PAQ620?
+- **None.** They have no answer to PAQ605, the first activity question, either. Across both cycles, 4,609 of the 4,664 blanks are children under 12, who are not asked these questions; the other 55 are aged 12–17. No adult is affected.
+- [x] `CFDCST1` has 1,467 non-missing values but `CFDCCS` codes 1 + 2 total 1,468 (2011–2012). Check in the data.
+- **Explained:** one person (SEQN 64194) completed trials 2 and 3 and delayed recall, but trial 1 is missing due to equipment failure. They count as partly complete in `CFDCCS` and as incomplete in `cerad_complete`.
+- [x] Decide the definition of "has physical activity data" (which PAQ variables).
+- **Decision:** all ten activity days and minutes columns filled in. Sitting time (`PAD680`) is a separate behaviour, so it is not required.
 - [x] Check the CFASTAT counts for 2013–2014.
 **Same codes as 2011–2012:** 1 = 1,638 · 2 = 44 · 3 = 4 · 4 = 19 · 5 = 16 · 6 = 64. Total 1,785.
 - [ ] Make the GitHub repo public once the README is complete
