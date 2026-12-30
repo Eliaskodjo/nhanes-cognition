@@ -37,5 +37,5 @@ Done = [x], not done = [ ]. Each step is one small piece of work.
 
 ## Stage F. Document
 - [x] **Step 20.** Write the audit note. State that counts are unweighted, so they describe this sample, not the US population
-- [ ] **Step 21.** Finish the README: question, answer, findings
-- [ ] **Step 22.** Make the GitHub repo public
+- [x] **Step 21.** Finish the README: question, answer, findings
+- [x] **Step 22.** Make the GitHub repo public

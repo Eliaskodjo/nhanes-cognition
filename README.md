@@ -1,10 +1,11 @@
 # NHANES 2011–2014: Cognition and Physical Activity in Adults 60+
 
-> **Status: work in progress.** The top sections follow the project README template and get filled in at the end. The **Working notes** section records decisions and findings as the project goes.
+> > **Status: complete.** The **Working notes** section at the end records the decisions made along the way.
 
-**Question:** *(to finalise)* Build a clean, documented database of adults 60+ with demographics, cognition and physical activity, and describe who is missing.
+**Question:** Do adults aged 60 and over who exercise score higher on cognitive tests, and who is missing from the data? 
 
-**Answer:** *(to fill in once the audit is complete, with key numbers)*
+**Answer:**Among 2,924 adults aged 60 and over, those who did any recreational exercise scored 7.8 points higher on a thinking-speed test (Digit Symbol) than those who did none. After allowing
+for education, the gap fell to 4.4 points. This is an association, not proof that exercise improves thinking. About one in five adults aged 60+ had to be left out, mostly because they did not complete the cognitive tests. They were older and less educated, so average scores in this sample are probably too high.
 
 ## Data
 
@@ -25,20 +26,27 @@ Column counts are before the added `cycle` column. Stacked across cycles: DEMO 1
 
 ## Approach
 
-Pipeline plan (scripts in `scripts/`):
+Pipeline (Python in `scripts/`, SQL in `sql/`, audit note in `reports/`):
 
 1. **Get the data.** `01_download.py` downloads the six `.xpt` files into `data/raw/` and skips any file already present, so it is safe to rerun.
 2. **Load.** `02_load.py` reads each file, restores true zeros misread by pandas (see *Load-stage fix*), adds a `cycle` column, stacks the two cycles per topic, checks that SEQN is unique, and writes `raw_demo`, `raw_cfq` and `raw_paq` to MySQL with a primary key on SEQN.
 3. **Clean.** `03_clean.py` converts refused / don't-know codes to NULL, fixes skip patterns, creates completeness flags, writes clean tables. Cleaning never drops rows.
 4. **Audit.** Build the sample flow from all participants to the analytic sample, with counts at each step; break down missing cognitive scores by reason; compare completers and non-completers.
-5. **Answer questions.** 10–15 SQL queries.
+5. **Answer questions.** `06_questions.sql` answers ten questions, using a view of the 2,924 adults, CTEs and window functions.
+
 6. **Document.** Audit note and this README.
 
 **Database design:** two layers. `raw_*` tables hold the data exactly as downloaded, and `clean_*` tables are produced only by code. Raw data is never edited, so any cleaning decision can be corrected and rerun.
 
 ## Findings
+- **Exercisers scored higher on all three tests.** On Digit Symbol, they averaged 50.2 points, compared with 42.4 for those who did no recreational exercise.
+- **Age explains little of the gap.** It stayed at about 7 points within each age group.
+- **Education explains part of it.** After comparing people with similar education, the gap fell from 7.8 to 4.4 points; exercise also rose with education, from 28.0% of those without a high school diploma to 50.2% of those with at least some college.
+- **Most of the difference is between none and some exercise.** Average Digit Symbol scores were 42.4 for no exercise, 48.9 for under 150 minutes a week and 51.0 for 150 minutes or more (not adjusted for education).
+- **The missing people are not a random group.** Among examined adults, 50.9% of those who did not complete all three tests had no high school diploma, compared with 25.5% of those who did, and they were 3 years older on average (72.5 vs 69.5).
 
-*(to fill in)*
+These numbers are unweighted, so they describe this sample, not the US population. For details,
+see the [audit note](reports/audit_note.md) and the [SQL queries](sql/06_questions.sql).
 
 ## How to reproduce
 Requires a local MySQL server. Log in as an administrator and run this once, choosing your own password:
@@ -58,7 +66,8 @@ $env:MYSQL_PASSWORD = "<your nhanes_user password>"   # once per terminal sessio
 python scripts/02_load.py
 python scripts/03_clean.py
 ```
-
+Then run the files in `sql/` in order, in MySQL Workbench. `06_questions.sql` starts by creating
+the `analytic_sample` view that its queries use.
 ---
 
 ## Working notes
@@ -130,7 +139,7 @@ Each quirk gets its own decision; not every quirk becomes NULL.
 
 CERAD intrusion counts (`CFDCIT1–3`, `CFDCIR`) are also recorded.
 
-**CFASTAT, 2011–2012** (2013–2014 still to check): 1 = 3 tests (1,416) · 2 = 2 tests (56) · 3 = 1 test (38) · 4 = ineligible, proxy (30) · 5 = ineligible, other language (9) · 6 = no test done (138). Total 1,687.
+**CFASTAT, 2011–2012**  1 = 3 tests (1,416) · 2 = 2 tests (56) · 3 = 1 test (38) · 4 = ineligible, proxy (30) · 5 = ineligible, other language (9) · 6 = no test done (138). Total 1,687.
 
 **Codebook rules that affect missingness**
 
@@ -197,5 +206,5 @@ Non-completers will be compared with completers on demographics both groups have
 - **Decision:** all ten activity days and minutes columns filled in. Sitting time (`PAD680`) is a separate behaviour, so it is not required.
 - [x] Check the CFASTAT counts for 2013–2014.
 **Same codes as 2011–2012:** 1 = 1,638 · 2 = 44 · 3 = 4 · 4 = 19 · 5 = 16 · 6 = 64. Total 1,785.
-- [ ] Make the GitHub repo public once the README is complete
+- [x] Make the GitHub repo public once the README is complete
 

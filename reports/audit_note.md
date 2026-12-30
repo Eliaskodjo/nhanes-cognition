@@ -25,8 +25,7 @@ Reasons recorded for the 538 examined adults who did not complete all three test
 
 - **Possibly related:** needed a proxy, failed a practice round, quit, refused, or had a communication or physical problem.
 - **Probably unrelated:** for example, equipment failure or no consent to audio recording.
-- Nearly half of these adults (47%) had a recorded reason that we judged possibly related to cognition, and for another 38% no reason was recorded. Only 15% had a reason that was probably
-unrelated. The missing people therefore cannot be treated as a random group: some may be missing because of the very abilities the tests measure, so leaving them out could make average scores look better than they really are.
+- Nearly half of these adults (47%) had a recorded reason that we judged possibly related to cognition, and for another 38% no reason was recorded. Only 15% had a reason that was probably unrelated. The missing people therefore cannot be treated as a random group: some may be missing because of the very abilities the tests measure, so leaving them out could make average scores look better than they really are.
 
 ## 3. Who is missing
 
@@ -53,5 +52,5 @@ unrelated. The missing people therefore cannot be treated as a random group: som
 
 - **Unweighted counts.** NHANES deliberately includes more people from some groups than their share of the population. We did not correct for this, so the numbers describe this sample, not the US population.
 - **Self-reported activity.** People often overestimate how much they exercise.
-- **One point in time.** Each person was tested once, so we cannot tell whether exercise leads to better thinking skills or the other way round
+- **One point in time.** Each person was tested once, so we cannot tell whether exercise leads to better thinking skills or the other way round.
 - **Other explanations.** We looked at age and education one at a time, but not at health or income. Poor health, for example, could make someone both exercise less and score lower, which would explain some of the remaining gap.
