@@ -71,6 +71,11 @@ print(
     f"{paq['PAD680'].isna().sum():,} still missing"
 )
 
+# Physical activity is complete only when all ten day and minute columns are present.
+# 0 counts as present: it means the person answered No.
+ACTIVITY_COLUMNS = [column for question, column, codes in COLUMNS]
+paq["pa_complete"] = paq[ACTIVITY_COLUMNS].notna().all(axis=1)
+print(f"pa_complete: {paq['pa_complete'].sum():,} of {len(paq):,}")
 
 # ---- Cognition ----
 cfq = pd.read_sql("SELECT * FROM raw_cfq", engine)
@@ -108,3 +113,5 @@ for topic, table in clean_tables.items():
     with engine.begin() as conn:
         conn.execute(text(f"ALTER TABLE {table_name} ADD PRIMARY KEY (SEQN)"))
     print(f"Wrote {table_name}: {len(table):,} rows, primary key on SEQN")
+    
+   

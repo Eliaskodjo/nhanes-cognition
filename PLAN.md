@@ -30,7 +30,7 @@ Done = [x], not done = [ ]. Each step is one small piece of work.
   - [x] 16b. What reasons are recorded for each test?
   - [x] 16c. Group the reasons by bias risk
 - [x] **Step 17.** Compare completers with non-completers: age, sex, education, race/ethnicity, income (`INDFMPIR`), interview language (`SIALANG`, `SIAINTRP`). Also compare the 160 who were not examined.
-- [ ] **Step 18.** Define "has physical activity data" and finish the sample flow
+- [x] **Step 18.** Define "has physical activity data" and finish the sample flow
 
 ## Stage E. Answer questions: `sql/`
 - [ ] **Step 19.** Write 10-15 SQL queries
