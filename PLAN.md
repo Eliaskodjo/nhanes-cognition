@@ -33,9 +33,9 @@ Done = [x], not done = [ ]. Each step is one small piece of work.
 - [x] **Step 18.** Define "has physical activity data" and finish the sample flow
 
 ## Stage E. Answer questions: `sql/`
-- [ ] **Step 19.** Write 10-15 SQL queries
+- [x] **Step 19.** Write 10-15 SQL queries
 
 ## Stage F. Document
-- [ ] **Step 20.** Write the audit note. State that counts are unweighted, so they describe this sample, not the US population
+- [x] **Step 20.** Write the audit note. State that counts are unweighted, so they describe this sample, not the US population
 - [ ] **Step 21.** Finish the README: question, answer, findings
 - [ ] **Step 22.** Make the GitHub repo public

@@ -55,7 +55,7 @@ GROUP BY age_group, exercise_group
 ORDER BY age_group, exercise_group;
 
 -- Q3. Does the exercise gap remain within education groups?
--- Finding: the gap shrinks from 7.8 to 3.2, 2.2 and 6.1 points within education groups,
+-- Finding: the gap shrinks from 7.8 to 3.2, 2.1 and 6.1 points within education groups,
 -- so education explains part of it, but not all. 3 people with no education recorded are excluded.
 
 SELECT
@@ -76,7 +76,7 @@ GROUP BY education_group, exercise_group
 ORDER BY education_group, exercise_group;
 
 -- Q4. Do more educated adults exercise more?
--- Finding: exercise rises with education (28.0%, 37.9%, 50.2%). Education is linked to both; exercise and scores, so it confounds the exercise gap seen in Q1.
+-- Finding: exercise rises with education (28.0%, 37.9%, 50.2%). Education is linked to both exercise and scores, so it confounds the exercise gap seen in Q1.
 SELECT
     CASE
         WHEN education <= 2 THEN '1. No high school diploma'

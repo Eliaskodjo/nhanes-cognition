@@ -113,5 +113,3 @@ for topic, table in clean_tables.items():
     with engine.begin() as conn:
         conn.execute(text(f"ALTER TABLE {table_name} ADD PRIMARY KEY (SEQN)"))
     print(f"Wrote {table_name}: {len(table):,} rows, primary key on SEQN")
-    
-   
