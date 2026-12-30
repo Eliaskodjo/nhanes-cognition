@@ -1,10 +1,10 @@
 # NHANES 2011–2014: Cognition and Physical Activity in Adults 60+
 
-> > **Status: complete.** The **Working notes** section at the end records the decisions made along the way.
+> **Status: complete.** The **Working notes** section at the end records the decisions made along the way.
 
 **Question:** Do adults aged 60 and over who exercise score higher on cognitive tests, and who is missing from the data? 
 
-**Answer:**Among 2,924 adults aged 60 and over, those who did any recreational exercise scored 7.8 points higher on a thinking-speed test (Digit Symbol) than those who did none. After allowing
+**Answer:** Among 2,924 adults aged 60 and over, those who did any recreational exercise scored 7.8 points higher on a thinking-speed test (Digit Symbol) than those who did none. After allowing
 for education, the gap fell to 4.4 points. This is an association, not proof that exercise improves thinking. About one in five adults aged 60+ had to be left out, mostly because they did not complete the cognitive tests. They were older and less educated, so average scores in this sample are probably too high.
 
 ## Data
@@ -68,6 +68,7 @@ python scripts/03_clean.py
 ```
 Then run the files in `sql/` in order, in MySQL Workbench. `06_questions.sql` starts by creating
 the `analytic_sample` view that its queries use.
+
 ---
 
 ## Working notes
@@ -190,7 +191,7 @@ All NHANES participants, 2011–2014     19,931
             → analytic sample          80.5% of adults 60+
 ```
 
-Non-completers will be compared with completers on demographics both groups have: age, sex, education, race/ethnicity, income and interview language and interpreter use.
+Non-completers were compared with completers on age, sex, education, race/ethnicity, income, interview language and interpreter use. See `sql/03_compare_groups.sql`.
 
 ### Open questions
 
