@@ -176,3 +176,48 @@ SELECT
 FROM nhanes.analytic_sample
 GROUP BY exercise_band
 ORDER BY exercise_band;
+
+-- Q9. Do women and men differ on the three cognitive tests?
+-- Finding: women score higher on digit symbol (47.9 vs 43.3) and delayed recall (6.3 vs 5.5).
+-- Animal fluency is almost equal (16.4 vs 16.7). Not adjusted for age or education.
+SELECT
+    CASE
+        WHEN sex = 1 THEN '1. Male'
+		ELSE '2. Female'
+    END AS sex_group,
+    COUNT(*) AS people,
+    ROUND(AVG(digit_symbol), 1) AS avg_digit_symbol,
+    ROUND(AVG(animal_fluency), 1) AS avg_animal_fluency,
+    ROUND(AVG(delayed_recall), 1) AS avg_delayed_recall
+FROM nhanes.analytic_sample
+GROUP BY sex_group
+ORDER BY sex_group;
+
+-- Q10. How much do average scores drop between age groups on all three tests?
+-- Finding: average scores are lower in each older age group on all three tests. From 60-69 to 70-79: digit symbol -6.1, animal fluency -1.4, delayed recall -0.7. From 70-79 to 80+:   digit symbol -5.5, animal fluency -1.7, delayed recall -1.1.
+-- The tests use different scales, so the sizes cannot be compared across tests.
+-- These are different people, not the same people ageing. Missing non-completers were older and less educated, so the true differences are probably larger.
+
+WITH by_age AS (
+    SELECT
+        CASE
+            WHEN age < 70 THEN '60-69'
+            WHEN age < 80 THEN '70-79'
+            ELSE '80+'
+        END AS age_group,
+        COUNT(*) AS people,
+        AVG(digit_symbol)   AS avg_ds,
+        AVG(animal_fluency) AS avg_af,
+        AVG(delayed_recall) AS avg_dr
+    FROM nhanes.analytic_sample
+    GROUP BY age_group
+)
+SELECT
+    age_group,
+    people,
+    ROUND(avg_ds - LAG(avg_ds) OVER w, 1) AS change_digit_symbol,
+    ROUND(avg_af - LAG(avg_af) OVER w, 1) AS change_animal_fluency,
+    ROUND(avg_dr - LAG(avg_dr) OVER w, 1) AS change_delayed_recall
+FROM by_age
+WINDOW w AS (ORDER BY age_group)
+ORDER BY age_group;
